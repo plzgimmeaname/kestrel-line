@@ -64,7 +64,7 @@ void main(){ vec2 e=vec2(uPx,0.); float h=H(vUv), hx=H(vUv+e.xy)-H(vUv-e.xy), hy
   float ro=uL<.5?.92:uL<1.5?.86-h*.12:uL<2.5?.95:uL<3.5?.62:uL<4.5?.93:.8;
   oA=vec4(clamp(c,0.,1.),ro); oN=vec4(N.xy*.5+.5,ao,h); }`;
 export function bakeMaterials(renderer) {
-  const S = 512, rt = new THREE.WebGLArrayRenderTarget(S, S, 7, { count: 2, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, });
+  const S = 512, rt = new THREE.WebGLArrayRenderTarget(S, S, 7, { count: 2, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
   const m = pass(MAT_FRAG, { uL: { value: 0 }, uPx: { value: 1 / S } });
   // Mips are rebuilt from the whole array, so only generate them after the final layer.
   for (let i = 0; i < 7; i++) { m.uniforms.uL.value = i; rt.textures.forEach(t => { t.generateMipmaps = i === 6; }); fsq(renderer, m, rt, i); }
