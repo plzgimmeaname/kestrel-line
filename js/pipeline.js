@@ -5,10 +5,10 @@ import { NOISE, SKY_LOOKUP, AERIAL, DEPTH, CLOUD_DENSITY } from './glsl.js';
 import { fsq, pass } from './env.js';
 
 export const QUALITY = {
-  low:      { label: 'Low',      maxScale: .62, minScale: .40, dpr: 1,    cloudDiv: 3, steps: 22, light: 3, particles: 6000,  trees: 3000,  mb: 5, shadow: 512,  bloom: 4 },
-  balanced: { label: 'Balanced', maxScale: .85, minScale: .50, dpr: 1,    cloudDiv: 2.5, steps: 32, light: 4, particles: 10000, trees: 7000,  mb: 7, shadow: 1024, bloom: 5 },
-  high:     { label: 'High',     maxScale: 1.0, minScale: .55, dpr: 1.25, cloudDiv: 2, steps: 42, light: 4, particles: 16000, trees: 12000, mb: 9, shadow: 1024, bloom: 5 },
-  ultra:    { label: 'Ultra',    maxScale: 1.0, minScale: .60, dpr: 1.6,  cloudDiv: 2, steps: 60, light: 5, particles: 24000, trees: 18000, mb: 12, shadow: 2048, bloom: 6 }
+  low:      { label: 'Low',      maxScale: .85, minScale: .55, dpr: 1,    cloudDiv: 3.5, steps: 22, light: 3, particles: 6000,  trees: 3000,  mb: 5, shadow: 512,  bloom: 4 },
+  balanced: { label: 'Balanced', maxScale: 1.0, minScale: .68, dpr: 1.5,  cloudDiv: 3.6, steps: 32, light: 4, particles: 10000, trees: 7000,  mb: 7, shadow: 1024, bloom: 5 },
+  high:     { label: 'High',     maxScale: 1.0, minScale: .70, dpr: 2,    cloudDiv: 3.6, steps: 42, light: 4, particles: 16000, trees: 12000, mb: 9, shadow: 1024, bloom: 5 },
+  ultra:    { label: 'Ultra',    maxScale: 1.0, minScale: .75, dpr: 2,    cloudDiv: 2.8, steps: 60, light: 5, particles: 24000, trees: 18000, mb: 12, shadow: 2048, bloom: 6 }
 };
 
 const CLOUD_FRAG = /* glsl */`
@@ -129,7 +129,7 @@ void main(){
   c=pow(c,vec3(1./2.2));
   float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.08); c=mix(c,vec3(l),uGrey);
   vec2 v=vUv-.5; float d=dot(v,v); c*=max(0.,1.-d*(.55+uGrey*1.9)); c=mix(c,vec3(.75,.06,.03)*(.4+l),clamp(uHurt*d*2.6,0.,.85));
-  c+=(fract(sin(dot(gl_FragCoord.xy+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;
+  c+=(fract(sin(dot(gl_FragCoord.xy+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.006;
   o=vec4(c*uFade,dot(c,vec3(.299,.587,.114)));
 }`;
 const FXAA_FRAG = /* glsl */`
@@ -138,11 +138,13 @@ void main(){
   vec3 m=texture(tCol,vUv).rgb; vec3 L=vec3(.299,.587,.114);
   vec3 a=texture(tCol,vUv+vec2(-1,-1)*uPx).rgb,b=texture(tCol,vUv+vec2(1,-1)*uPx).rgb,c=texture(tCol,vUv+vec2(-1,1)*uPx).rgb,d=texture(tCol,vUv+uPx).rgb;
   float lm=dot(m,L),la=dot(a,L),lb=dot(b,L),lc=dot(c,L),ld=dot(d,L); float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));
-  if(mx-mn>max(.03,mx*.1)){
+  if(mx-mn>max(.045,mx*.14)){
     vec2 dir=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld))); float r=max((la+lb+lc+ld)*.03125,.0078125); dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+r),-8.,8.)*uPx;
     vec3 A=.5*(texture(tCol,vUv+dir*(1./3.-.5)).rgb+texture(tCol,vUv+dir*(2./3.-.5)).rgb), B=A*.5+.25*(texture(tCol,vUv-dir*.5).rgb+texture(tCol,vUv+dir*.5).rgb);
     float lB=dot(B,L); m=(lB<mn||lB>mx)?A:B;
-  } else m=clamp(m+(m-(a+b+c+d)*.25)*uSharp,0.,1.);
+  }
+  // contrast-adaptive sharpening on every pixel, strongest where local contrast is low
+  vec3 av=(a+b+c+d)*.25; float amt=uSharp*(1.-smoothstep(.15,.6,mx-mn)*.6); m=clamp(m+(m-av)*amt,vec3(mn)*.0,vec3(1.));
   o=vec4(m,1.);
 }`;
 
@@ -150,7 +152,7 @@ export class Pipeline {
   constructor(renderer, env, scene, camera) {
     this.r = renderer; this.env = env; this.scene = scene; this.camera = camera; this.reversed = renderer.capabilities.reversedDepthBuffer;
     this.particleScene = new THREE.Scene(); this.particleScene.matrixWorldAutoUpdate = true;
-    this.scale = .75; this.frame = 0; this.prevVP = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.reset = true;
+    this.scale = .9; this.frame = 0; this.prevVP = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.reset = true;
     this.blur = 1; this.grey = 0; this.hurt = 0; this.fade = 1; this.targetFps = 60; this.w = 1; this.h = 1;
     this.cam = { tDepth: { value: null }, uProj: { value: camera.projectionMatrix }, uProjInv: { value: camera.projectionMatrixInverse }, uCamWorld: { value: camera.matrixWorld }, uCam: { value: camera.position } };
     this.initTimer();
@@ -166,14 +168,14 @@ export class Pipeline {
       down: pass(DOWN_FRAG, { tCol: { value: null }, uPx: { value: new THREE.Vector2() }, uTh: { value: 0 } }),
       up: pass(UP_FRAG, { tCol: { value: null }, uPx: { value: new THREE.Vector2() } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true }),
       tone: pass(TONE_FRAG, { tCol: { value: null }, tBloom: { value: null }, uExp: { value: 1 }, uGrey: { value: 0 }, uHurt: { value: 0 }, uTime: e.uTime, uFade: { value: 1 }, uSunUv: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uSunCol: e.uSunCol, uAspect: { value: 1 } }),
-      fxaa: pass(FXAA_FRAG, { tCol: { value: null }, uPx: { value: new THREE.Vector2() }, uSharp: { value: .35 } })
+      fxaa: pass(FXAA_FRAG, { tCol: { value: null }, uPx: { value: new THREE.Vector2() }, uSharp: { value: .7 } })
     };
     this.scale = Math.min(this.scale, q.maxScale); this.resize();
   }
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, this.q.dpr);
-    // Never exceed ~2.6 MP output however large the monitor is.
-    let W = innerWidth * dpr, H = innerHeight * dpr; const cap = Math.sqrt(Math.min(1, 2.6e6 / (W * H))); W *= cap; H *= cap;
+    // Never exceed ~4.5 MP output however large the monitor is.
+    let W = innerWidth * dpr, H = innerHeight * dpr; const cap = Math.sqrt(Math.min(1, 4.5e6 / (W * H))); W *= cap; H *= cap;
     this.r.setPixelRatio(1); this.r.setSize(Math.round(W), Math.round(H), false);
     this.outW = Math.round(W); this.outH = Math.round(H); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.alloc();
   }

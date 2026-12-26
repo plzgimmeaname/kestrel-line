@@ -74,12 +74,12 @@ export class Models {
     const rt = new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 });
     const m = pass(PANEL_FRAG, { uPx: { value: 1 / 1024 } }); fsq(renderer, m, rt); renderer.setRenderTarget(null); this.panel = rt.texture; m.dispose();
     this.glass = new THREE.MeshStandardMaterial({ color: '#2b1d0c', metalness: .92, roughness: .06, envMapIntensity: 1.5 }); this.mask(this.glass, 0);
-    this.glassFar = this.glass.clone(); this.mask(this.glassFar, .5);
+    this.glassFar = this.glass.clone(); this.mask(this.glassFar, 0);
     this.mats = {};
   }
   mask(mat, a) { mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\n gl_FragColor.a=${a.toFixed(2)};`); }; mat.customProgramCacheKey = () => 'mask' + a; }
-  // mask: 0 = player (no motion blur), .5 = other movers, 1 = static scenery
-  skin(key, mask = .5, scale = 1) {
+  // mask: 0 = player (no motion blur), 0 = every aircraft, 1 = static scenery
+  skin(key, mask = 0, scale = 1) {
     const id = key + mask + '/' + scale; if (this.mats[id]) return this.mats[id]; const s = SKINS[key] || SKINS.fleet, col = i => new THREE.Color(s.c[i]);
     const m = new THREE.MeshStandardMaterial({ metalness: s.metal, roughness: s.rough });
     const u = { uC1: { value: col(0) }, uC2: { value: col(1) }, uC3: { value: col(2) }, uAcc: { value: new THREE.Color(s.accent) }, uMode: { value: s.mode }, uScl: { value: s.scale }, tPanel: { value: this.panel }, uPS: { value: scale }, uTime: this.env.u.uTime };
@@ -114,7 +114,7 @@ vec3 paint(){ vec3 p=vO; vec3 q=vec3(abs(p.x),p.y,p.z); float a;
  else if(vPart<9.5){ pc=vec3(.36,.34,.31); mt=0.; rg=.9; }
  else if(vPart<10.5){ pc=uAcc*.2; em=6.; }
  else { vec2 w=floor(vec2(vO.x+vO.z,vO.y)/vec2(3.4,3.8)); vec2 f=fract(vec2(vO.x+vO.z,vO.y)/vec2(3.4,3.8)); float on=step(.15,f.x)*step(f.x,.85)*step(.25,f.y)*step(f.y,.8)*step(abs(vON.y),.5); pc=mix(vec3(.24,.24,.25),vec3(.03,.04,.05),on); rg=mix(.8,.12,on); em=-on*step(.58,hash12(w+3.)); }
- pc*=(.9+.2*gId)*(1.-.62*pLine)*(.86+.22*wear); rg=clamp(rg+(wear-.5)*.28+pLine*.25,.05,1.); 
+ pc*=(.9+.2*gId)*(1.-.40*pLine)*(.86+.22*wear); rg=clamp(rg+(wear-.5)*.28+pLine*.25,.05,1.); 
  diffuseColor.rgb=pc;`)
       .replace('float metalnessFactor = metalness;', 'float metalnessFactor = mt;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;')
       .replace('#include <normal_fragment_maps>', `{ vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition); vec2 du=dFdx(gUv),dv=dFdy(gUv); float det=du.x*dv.y-du.y*dv.x; if(abs(det)>1e-12){ vec3 T=(dpx*dv.y-dpy*du.y)*sign(det),B=(dpy*du.x-dpx*dv.x)*sign(det); T/=max(length(T),1e-9); B/=max(length(B),1e-9); vec2 nn=gPan.xy*2.-1.; float fd=vPart<3.?1.:.5; normal=normalize(normal+(T*nn.x+B*nn.y)*.45*fd); } }`)
@@ -124,7 +124,7 @@ vec3 paint(){ vec3 p=vO; vec3 q=vec3(abs(p.x),p.y,p.z); float a;
     m.customProgramCacheKey = () => 'skin' + mask; return this.mats[id] = m;
   }
   aircraft(type, skinKey, isPlayer = false) {
-    const d = AIR[type]; if (!this.cache[type]) this.cache[type] = buildAircraft(d); const c = this.cache[type]; const g = new THREE.Group(); const mat = this.skin(skinKey || d.skin || 'corp', isPlayer ? 0 : .5, d.big ? .35 : 1);
+    const d = AIR[type]; if (!this.cache[type]) this.cache[type] = buildAircraft(d); const c = this.cache[type]; const g = new THREE.Group(); const mat = this.skin(skinKey || d.skin || 'corp', 0, d.big ? .35 : 1);
     const hull = new THREE.Mesh(c.hull, mat); hull.castShadow = hull.receiveShadow = isPlayer; g.add(hull); g.userData.hull = hull;
     if (c.glass) { const m = new THREE.Mesh(c.glass, isPlayer ? this.glass : this.glassFar); m.castShadow = isPlayer; g.add(m); }
     g.userData.stabs = (c.stabs || []).map(s => { const m = new THREE.Mesh(s.g, mat); m.position.set(...s.p); m.castShadow = isPlayer; m.receiveShadow = isPlayer; g.add(m); m.userData.s = s.side; return m; });

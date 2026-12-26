@@ -50,7 +50,7 @@ class Aircraft extends Unit {
   visuals(dt) {
     const m = this.mesh; m.position.copy(this.pos); m.quaternion.copy(this.q); const c = this.ctrl; for (const s of m.userData.stabs) s.rotation.x = damp(s.rotation.x, clamp(-c.pitch * .3 + s.userData.s * c.roll * .16, -.4, .4) * -1, 10, dt);
     const u = this.plumes.userData.mat.uniforms; u.uP.value = damp(u.uP.value, this.boosting ? 1 : this.thr * .22, 6, dt); u.uTime.value = this.game.time; u.uG.value = this.game.env.night ? .4 : 1;
-    const near = this.pos.distanceToSquared(this.game.camera.position) < 9e6;
+    const cd = this.pos.distanceTo(this.game.camera.position); if (!this.player) m.scale.setScalar(this.spec.big ? 1 : 1 + clamp((cd - 250) / 1100, 0, 1.5)); const near = cd < 3000; // distant fighters are drawn larger so they stay readable
     if (near) { this.trail += dt; if (this.g > 4.2 && this.trail > .012 && !this.spec.big) { this.trail = 0; const w = this.spec.drone ? 3 : 5.2; for (const sx of [1, -1]) { t1.set(sx * w, 0, 2.5).applyQuaternion(this.q).add(this.pos); this.game.fx.emit(FX.VAPOR, t1.x, t1.y, t1.z, 0, 0, 0, 1.1, .8, 2.2); } } }
     if (this.hp < this.maxHp * .4 && near) { this.smk = (this.smk || 0) + dt; if (this.smk > .045) { this.smk = 0; t1.set(0, 0, this.spec.big ? 10 : 6).applyQuaternion(this.q).add(this.pos); this.game.fx.emit(this.hp < this.maxHp * .2 ? FX.BLACK : FX.SMOKE, t1.x, t1.y, t1.z, this.vel.x * .1, this.vel.y * .1, this.vel.z * .1, 2.4, 1.4, 7); if (this.hp < this.maxHp * .2) this.game.fx.emit(FX.FIRE, t1.x, t1.y, t1.z, this.vel.x * .7, this.vel.y * .7, this.vel.z * .7, .4, 1.2, 2.4); } }
   }

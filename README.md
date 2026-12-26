@@ -33,7 +33,7 @@ Standard gamepads work too. A keyboard and mouse or a gamepad is required; there
 
 ### Keeping the machine cool
 
-A governor reads GPU timer queries where the browser has them and trades internal resolution to keep the GPU below roughly 80% of the frame budget. Output is capped at 2.6 megapixels, frame rate is capped (30, 60 or 120), and rendering stops when the tab is hidden. If your laptop still gets warm, choose Low graphics and the 30 fps cap in Settings.
+A governor reads GPU timer queries where the browser has them and trades internal resolution to keep the GPU below roughly 80% of the frame budget. Output is capped at 4.5 megapixels, frame rate is capped (30, 60 or 120), and rendering stops when the tab is hidden. If your laptop still gets warm, choose Low graphics and the 30 fps cap in Settings.
 
 ## Running locally
 
