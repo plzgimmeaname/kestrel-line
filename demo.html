@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><title>World demo</title><style>body{margin:0;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}#i{position:fixed;left:10px;top:10px;color:#fff;font:12px monospace;white-space:pre;text-shadow:0 1px 2px #000}</style><canvas id=c></canvas><div id=i></div>
+<script type=module>
+import * as THREE from './vendor/three.module.min.js'; import {Environment} from './js/env.js'; import {World} from './js/world.js'; import {Pipeline} from './js/pipeline.js';
+const q=new URLSearchParams(location.search); const r=new THREE.WebGLRenderer({canvas:c,reversedDepthBuffer:true,antialias:false,powerPreference:'high-performance'});
+const cam=new THREE.PerspectiveCamera(65,1,1,150000), scene=new THREE.Scene(), env=new Environment(r), w=new World(r,scene,env,cam), p=new Pipeline(r,env,scene,cam);
+p.setQuality(q.get('q')||'high'); const views=[['isles','gold','scattered',900],['canyon','gold','clear',420],['arctic','day','scattered',1500],['isles','sunset','sea',3000],['coast','night','scattered',700]];
+let k=+(q.get('v')||0), sp=0,t0=performance.now(),ready=false,alt=0,z=0; async function go(){ ready=false; const v=views[k]; env.set(v[1],v[2]); await w.generate(v[0]); alt=v[3]; z=0; p.reset=true; ready=true; window.READY=true }
+go(); setInterval(()=>{ if(!q.has('v')){k=(k+1)%views.length;go();} },14000);
+import {canyonX} from './js/world.js';
+function f(t){ requestAnimationFrame(f); const dt=Math.min(.05,(t-t0)/1e3); const raw=t-t0; t0=t; if(!ready) return; z-=dt*220; const v=views[k]; const x=v[0]=='canyon'?canyonX(z):+(q.get('x')||0);
+ cam.position.set(x,Math.max(alt,w.height(x,z)+90),z); const az=+(q.get('az')||( v[1]=='sunset'?262:v[1]=='gold'?200:180))*Math.PI/180; const lx=v[0]=='canyon'?canyonX(z-600):x+Math.sin(az)*600; const lz=v[0]=='canyon'?z-600:z+Math.cos(az)*600; cam.lookAt(lx,cam.position.y-+(q.get('dn')||60),lz);
+ cam.updateMatrixWorld(); env.update(dt,cam.position.y); w.update(); p.render(dt); p.govern(raw); i.textContent=`${v.slice(0,3).join(' / ')}  ${(1000/p.frameMs).toFixed(0)}fps gpu ${p.gpuMs.toFixed(1)}ms scale ${p.scale.toFixed(2)} patches ${w.patches}`; }
+requestAnimationFrame(f); window.P=p;
+</script>

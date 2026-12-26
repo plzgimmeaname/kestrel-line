@@ -1,0 +1,45 @@
+@font-face{font-family:"Saira Stencil One";src:url(../fonts/saira-stencil-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:B612;src:url(../fonts/b612-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:B612;font-weight:700;src:url(../fonts/b612-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"B612 Mono";src:url(../fonts/b612-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"B612 Mono";font-weight:700;src:url(../fonts/b612-mono-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{--ink:#0e1720;--ink2:#16232e;--line:#2b3d4a;--bone:#efe6d2;--dim:#a9b3b3;--sig:#e2572b;--sun:#f0a43a;--sea:#5fb8c0;--sp:clamp(18px,3.2vw,48px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font:16px/1.5 B612,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-weight:400;font-family:"Saira Stencil One",Impact,sans-serif;line-height:1;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}#hud{pointer-events:none}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;text-align:left}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+#ui{position:fixed;inset:0;z-index:5;pointer-events:none}#ui>*{pointer-events:auto}#ui:empty{display:none}
+#load{position:fixed;inset:0;z-index:20;background:var(--ink);display:grid;place-content:center;gap:18px;text-align:center;transition:opacity .5s}#load h1{font-size:clamp(40px,8vw,96px)}#load.off{opacity:0;pointer-events:none}
+.bar{height:5px;background:var(--line);width:min(360px,70vw);margin:auto}.bar i{display:block;height:100%;background:var(--sig);width:0}
+/* title */
+.title{position:absolute;inset:0;padding:var(--sp);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,rgba(9,16,23,.82),rgba(9,16,23,.35) 42%,transparent 62%)}
+.title h1{font-size:clamp(56px,10.5vw,150px);line-height:.84;color:var(--bone)}.title .sub{max-width:36ch;color:var(--bone);margin-top:18px}
+.nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.nav button{font-family:"Saira Stencil One";font-size:clamp(22px,2.6vw,34px);line-height:1.25;padding:3px 0;color:var(--bone)}.nav button:hover,.nav button:focus-visible{color:var(--sun)}.nav .go{color:var(--sig)}
+.nav small{font:14px B612;color:var(--dim);margin-left:12px}
+/* panels */
+.panel{position:absolute;top:0;bottom:0;right:0;width:min(560px,100vw);background:rgba(14,23,32,.95);display:flex;flex-direction:column}
+.panel.wide{width:min(980px,100vw)}.panel.left{right:auto;left:0}
+.head{padding:var(--sp) var(--sp) 16px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}.head h2{font-size:clamp(30px,4vw,48px)}
+.body{padding:4px var(--sp) 20px;overflow:auto;flex:1;scrollbar-color:var(--line) transparent}.foot{padding:16px var(--sp);border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.btn{background:var(--sig);color:#160a05;font-weight:700;padding:12px 22px;border-radius:3px}.btn:hover{background:#f36d3f}.btn.alt{background:none;color:var(--bone);box-shadow:inset 0 0 0 1px var(--line)}.btn.alt:hover{background:var(--ink2)}.btn:disabled{opacity:.45;cursor:default}
+.cash{font:700 17px "B612 Mono";color:var(--sun);white-space:nowrap}
+.tabs{display:flex;gap:20px;padding:0 var(--sp);border-bottom:1px solid var(--line);overflow-x:auto}.tabs button{padding:10px 0;color:var(--dim);white-space:nowrap;border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:var(--bone);border-color:var(--sig)}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 16px;width:100%;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.row:hover h3{color:var(--sun)}.row h3{font-size:21px}.row p{color:var(--dim);font-size:14.5px;grid-column:1}.row .st{grid-row:1/3;grid-column:2;text-align:right;font:14px "B612 Mono";color:var(--dim)}.row.on .st{color:var(--sea)}.row.locked{opacity:.6}.row .st b{color:var(--sun)}
+.stats{display:grid;grid-template-columns:86px 1fr;gap:5px 12px;font-size:13.5px;color:var(--dim);margin:14px 0 6px;align-items:center}.stats i{display:block;height:6px;background:var(--line)}.stats i::after{content:"";display:block;height:100%;width:calc(var(--v)*10%);background:var(--bone)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;padding-top:14px}.sw button{display:block}.sw .chip{height:64px;border-radius:3px;border:2px solid transparent}.sw .on .chip{border-color:var(--sun)}.sw b{display:block;font-size:14.5px;margin-top:6px}.sw span{font:13px "B612 Mono";color:var(--dim)}
+.pil{display:grid;grid-template-columns:104px 1fr;gap:18px;width:100%;padding:16px 0;border-bottom:1px solid var(--line)}.pil svg{width:104px;height:121px;display:block}.pil.on svg{outline:3px solid var(--sun)}.pil h3{font-size:22px}.pil p{color:var(--dim);font-size:14.5px}.pil em{font-style:normal;color:var(--sea);display:block;margin:4px 0}
+/* campaign */
+.camp h3.act{font-size:19px;color:var(--sun);margin:22px 0 2px}.mis{display:grid;grid-template-columns:44px 1fr auto;gap:14px;width:100%;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}.mis:hover:not(:disabled) b{color:var(--sun)}.mis span{font:15px "B612 Mono";color:var(--dim)}.mis b{font-size:18px}.mis:disabled{opacity:.42;cursor:default}
+/* dialogue */
+.dlg{position:absolute;inset:auto 0 0 0;background:rgba(14,23,32,.95);display:grid;grid-template-columns:clamp(120px,19vw,250px) 1fr;min-height:clamp(200px,35vh,310px)}.dlg .pic svg{width:100%;height:100%;display:block;position:absolute;inset:0}.dlg .pic{position:relative}.dlg .txt{padding:clamp(18px,3vw,36px) var(--sp);display:flex;flex-direction:column;gap:10px}.dlg h2{font-size:26px;color:var(--sun)}.dlg .txt small{color:var(--dim);font-size:14px}.dlg p{font-size:clamp(17px,1.7vw,22px);max-width:62ch;flex:1}.dlg.ai p{font-family:"B612 Mono";color:#8fe6ff}.dlg .foot{border:0;padding:0}
+.where{position:absolute;left:var(--sp);top:var(--sp);text-shadow:0 2px 14px rgba(0,0,0,.6)}.where h1{font-size:clamp(40px,7vw,92px)}.where p{font:16px "B612 Mono";margin-top:10px}
+.set{display:grid;grid-template-columns:1fr minmax(150px,220px);gap:14px 20px;align-items:center}.set label{color:var(--bone)}.set small{display:block;color:var(--dim)}.set select,.set input[type=range]{width:100%}.set select{background:var(--ink2);border:1px solid var(--line);padding:9px;border-radius:3px}.set input{accent-color:var(--sig)}.set input[type=checkbox]{width:22px;height:22px;justify-self:end}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:9px 22px;margin:0}.keys dt{font:700 14.5px "B612 Mono";color:var(--sun)}.keys dd{margin:0}
+.cen{position:absolute;inset:0;display:grid;place-content:center;gap:10px;background:rgba(9,15,21,.62);justify-items:start}.cen h1{font-size:clamp(44px,8vw,104px)}.cen .nav{margin-top:14px}
+.tally{display:grid;grid-template-columns:auto auto;gap:6px 40px;font:17px "B612 Mono";margin:14px 0}.tally dd{margin:0;text-align:right;color:var(--sun)}
+#radio{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:74px 1fr;gap:14px;width:min(620px,calc(100vw - 560px));min-width:340px;background:rgba(14,23,32,.78);pointer-events:none}#radio .pic{height:86px;overflow:hidden}#radio svg{width:74px;height:86px;display:block}#radio b{color:var(--sun);font-size:14px;display:block;padding-top:8px}#radio p{font-size:16px;line-height:1.35;padding:0 14px 10px 0}#radio.ai p{font-family:"B612 Mono";color:#8fe6ff}
+#choice{position:fixed;z-index:6;left:50%;top:30%;transform:translateX(-50%);background:rgba(14,23,32,.93);padding:26px 30px;width:min(520px,92vw);display:grid;gap:12px}#choice p{font-size:18px;margin-bottom:6px}#choice button{padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line);font-size:18px}#choice button:hover{background:var(--sig);color:#160a05}#choice button b{font-family:"B612 Mono";margin-right:14px;color:var(--sun)}#choice button:hover b{color:inherit}
+@media(max-width:900px){#radio{width:calc(100vw - 32px);min-width:0;bottom:190px}}
+@media(prefers-reduced-motion:reduce){#load{transition:none}}

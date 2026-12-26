@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><title>Aircraft demo</title><style>body{margin:0;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}#i{position:fixed;left:10px;top:10px;color:#fff;font:13px monospace;text-shadow:0 1px 2px #000}</style><canvas id=c></canvas><div id=i></div>
+<script type=module>
+import * as THREE from './vendor/three.module.min.js'; import {Environment} from './js/env.js'; import {World} from './js/world.js'; import {Pipeline} from './js/pipeline.js'; import {Models,AIR,SKINS} from './js/models.js';
+const q=new URLSearchParams(location.search); const r=new THREE.WebGLRenderer({canvas:c,reversedDepthBuffer:true}); r.shadowMap.enabled=true;
+const cam=new THREE.PerspectiveCamera(42,1,1,150000), scene=new THREE.Scene(), env=new Environment(r), w=new World(r,scene,env,cam), p=new Pipeline(r,env,scene,cam), M=new Models(r,env); p.setQuality('high'); p.blur=1;
+env.set('gold','scattered'); await w.generate('isles',[{x:0,z:-3000,r:900}]); env.update(0,1500);
+const {lightRig}=await import('./js/light.js'); const L=lightRig(r,scene,env); L.refresh();
+const types=['kestrel','mule','stiletto','corsair','nocturne','halcyon','drake','viper','wisp','lodestar'], skins=Object.keys(SKINS); let g; let k=+(q.get('a')||0), s=q.get('s')||'fleet';
+function show(){ if(g) scene.remove(g); g=M.aircraft(types[k],s,true); scene.add(g); i.textContent=AIR[types[k]].name+' / '+SKINS[s].name; } show(); if(!q.has('a')) setInterval(()=>{k=(k+1)%6; s=skins[Math.random()*13|0]; show();},3500);
+if(q.has('g')){ scene.remove(g); g=new THREE.Group(); types.forEach((t,j)=>{ const m=M.aircraft(t,q.get('s')?skins[(j*+q.get('s'))%skins.length]:AIR[t].skin||'fleet',true); m.position.set((j%5-2)*17,0,(j/5|0)*22-8); g.add(m); }); scene.add(g); i.textContent=''; }
+let z=0,t0=0; function f(t){ requestAnimationFrame(f); const dt=Math.min(.05,(t-t0)/1e3); t0=t; z-=dt*200; g.position.set(0,1500,z); const a=q.has('a')||q.has('g')?+(q.get('ang')||2.5):t/2600; const R=q.has('g')?78:21, H=q.has('g')?52:+(q.get('h')||6); cam.position.set(Math.sin(a)*R,1500+H,z-Math.cos(a)*R*-1); cam.lookAt(0,1500,z); cam.updateMatrixWorld(); env.update(dt,1500); L.follow(g.position); w.update(); p.render(dt); if(t>1500) window.READY=true }
+requestAnimationFrame(f);
+</script>
