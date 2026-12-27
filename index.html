@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel Line</title>
 <meta name="description" content="A jet combat campaign that runs in your browser. Ten missions, six aircraft, one ghost.">
 <meta property="og:title" content="Kestrel Line"><meta property="og:description" content="A jet combat campaign that runs in your browser. Ten missions, six aircraft, one ghost."><meta property="og:image" content="docs/cover.jpg">
@@ -11,6 +11,22 @@
 </head>
 <body>
 <canvas id="gl" aria-label="Game view"></canvas><canvas id="hud" hidden aria-hidden="true"></canvas>
+<div id="touch-controls" hidden aria-label="Touch flight controls">
+  <div id="touch-aim" aria-label="Drag to aim"></div>
+  <div id="touch-stick" aria-label="Flight stick"><span></span></div>
+  <div id="touch-actions" aria-label="Flight actions">
+    <button data-touch="fire" aria-label="Fire gun">GUN</button>
+    <button data-touch="ordnance" aria-label="Fire ordnance">MSL</button>
+    <button data-touch="boost" aria-label="Afterburner">BURN</button>
+    <button data-touch="brake" aria-label="Airbrake">BRAKE</button>
+    <button data-touch="flare" aria-label="Deploy flares">FLARE</button>
+    <button data-touch="target" aria-label="Next target">TARGET</button>
+    <button data-touch="weapon" aria-label="Select next weapon">WPN</button>
+    <button data-touch="throttle-up" aria-label="Increase throttle">THR +</button>
+    <button data-touch="throttle-down" aria-label="Decrease throttle">THR −</button>
+    <button data-touch="pause" aria-label="Pause mission">PAUSE</button>
+  </div>
+</div>
 <div id="radio" role="status" hidden></div><div id="choice" role="dialog" aria-label="Decision" hidden></div>
 <main id="ui"></main>
 <div id="load"><h1>Kestrel Line</h1><div class="bar"><i></i></div><p>Starting engines</p></div>

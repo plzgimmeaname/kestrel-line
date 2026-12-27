@@ -20,7 +20,7 @@ Ten missions across four acts, two endings, six flyable aircraft, six guns, six 
 | T, F | Next target, look at target |
 | G, V, P | Flares, camera, pause |
 
-Standard gamepads work too. A keyboard and mouse or a gamepad is required; there are no touch controls.
+On touchscreens, use the on-screen stick to fly, drag on the right side to aim, and use the on-screen buttons for guns, ordnance, throttle and other actions. Standard gamepads work too.
 
 ## Rendering
 
